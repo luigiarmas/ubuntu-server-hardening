@@ -1,0 +1,5 @@
+---
+# Cada sección del CIS Benchmark en su propio archivo y con su etiqueta
+- name: Sección 1 - Configuración inicial
+  ansible.builtin.import_tasks: section1_initial_setup.yml
+  tags: [cis, section1]
