@@ -1,3 +1,11 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# defaults file for cis_hardening
+# Valores por defecto del rol cis_hardening (se pueden cambiar desde group_vars)
+
+# CIS 1.2.1.11: repositorios de APT por https
+cis_hardening_apt_mirror: "https://archive.ubuntu.com/ubuntu/"
+cis_hardening_apt_security_mirror: "https://security.ubuntu.com/ubuntu/"
+cis_hardening_apt_components:
+  - main
+  - restricted
+  - universe
+  - multiverse

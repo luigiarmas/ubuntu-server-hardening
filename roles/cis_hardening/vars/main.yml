@@ -1,3 +1,2 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# vars file for cis_hardening
+# Variables internas del rol (valores por distribución). Por ahora vacío.
