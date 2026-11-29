@@ -11,3 +11,26 @@
     mode: "0644"
   when: ansible_facts['distribution'] == "Ubuntu"
   notify: Actualizar caché de APT
+
+
+- name: "1.2.2.1 | Instalar actualizaciones pendientes"
+  ansible.builtin.apt:
+    upgrade: dist
+    update_cache: true
+    cache_valid_time: 3600
+  when:
+    - ansible_facts['os_family'] == "Debian"
+    - cis_hardening_apt_upgrade | bool
+
+- name: "1.2.2.1 | Comprobar si hace falta reiniciar"
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: cis_hardening_reboot_required
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.2.2.1 | Avisar que hace falta reiniciar"
+  ansible.builtin.debug:
+    msg: "Hace falta reiniciar {{ inventory_hostname }}: programar el reinicio en una ventana de mantenimiento."
+  when:
+    - ansible_facts['os_family'] == "Debian"
+    - cis_hardening_reboot_required.stat.exists

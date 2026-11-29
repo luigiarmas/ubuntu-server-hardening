@@ -9,3 +9,7 @@ cis_hardening_apt_components:
   - restricted
   - universe
   - multiverse
+
+# CIS 1.2.2.1: instalar actualizaciones pendientes
+# Desactivado por defecto: en producción se actualiza en una ventana acordada
+cis_hardening_apt_upgrade: false
