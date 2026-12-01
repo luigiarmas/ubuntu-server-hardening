@@ -49,7 +49,7 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 9 | 5.1.18 | SSH: máximo de intentos de autenticación por conexión | L1 | APLICAR | P1 | — | Estaba en 6; el control pide 4 o menos |
 | 10 | 5.1.9 | SSH: desactivar el reenvío (túneles, agente, X11) | L1 | APLICAR · EXCEPCIÓN en el nodo de control | P1 | — | Ver excepción E3 |
 | 11 | 5.1.10 | SSH: sin autenticación GSSAPI | L1 | APLICAR | P1 | — | No se usa Kerberos |
-| 12 | 5.1.14 | SSH: intercambio de claves post-cuántico | L1 | APLICAR | P1 | — | Lista ordenada con respaldo, para no dejar fuera a clientes OpenSSH 9.x |
+| 12 | 5.1.14 | SSH: intercambio de claves post-cuántico | L1 | APLICAR | P1 | — | Servidor: mlkem768x25519 y sntrup761x25519 (con sus dos nombres) y curve25519 como respaldo. Verificado con `ssh -v`: el algoritmo lo elige el **cliente**. OpenSSH para Windows 9.5 no trae algoritmos post-cuánticos (negocia curve25519). En Rocky, la crypto-policy DEFAULT los quita: se fijan en `~/.ssh/config` del nodo de control |
 | 13 | 3.1.2 | Sin interfaces inalámbricas | L1 | APLICAR | P1 | — | El servidor funciona por cable; se elimina también la contraseña Wi-Fi guardada |
 | 14 | 1.2.2.1 | Actualizaciones de seguridad aplicadas | L1 | APLICAR | P1 | 1.2.1.11 | Con `unattended-upgrades` |
 | 15 | 1.2.1.11 | Repositorios por https | L1 | APLICAR | P1 | — | El espejo local no ofrece https: se usa el espejo principal (se cambia velocidad por seguridad del transporte) |
