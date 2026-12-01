@@ -13,3 +13,12 @@ cis_hardening_apt_components:
 # CIS 1.2.2.1: instalar actualizaciones pendientes
 # Desactivado por defecto: en producción se actualiza en una ventana acordada
 cis_hardening_apt_upgrade: false
+
+# CIS 5.1.x: hardening de sshd
+cis_hardening_ssh_max_auth_tries: 4
+cis_hardening_ssh_disable_forwarding: true
+cis_hardening_ssh_kex_algorithms:
+  - mlkem768x25519-sha256
+  - sntrup761x25519-sha512
+  - sntrup761x25519-sha512@openssh.com
+  - curve25519-sha256

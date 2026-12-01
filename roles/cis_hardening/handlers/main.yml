@@ -4,3 +4,8 @@
 - name: Actualizar caché de APT
   ansible.builtin.apt:
     update_cache: true
+
+- name: Recargar sshd
+  ansible.builtin.service:
+    name: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
+    state: reloaded

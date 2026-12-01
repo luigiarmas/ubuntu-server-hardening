@@ -3,3 +3,7 @@
 - name: Sección 1 - Configuración inicial
   ansible.builtin.import_tasks: section1_initial_setup.yml
   tags: [cis, section1]
+
+- name: Sección 5 - Control de acceso
+  ansible.builtin.import_tasks: section5_access_control.yml
+  tags: [cis, section5]

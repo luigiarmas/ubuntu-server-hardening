@@ -1,0 +1,22 @@
+---
+# Sección 5 del CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
+# Control de acceso: SSH, sudo, PAM y cuentas
+
+- name: "5.1.x | Configuración endurecida de sshd"
+  ansible.builtin.template:
+    src: sshd_hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-cis-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Recargar sshd
+
+- name: "5.1.x | Eliminar archivos de sshd que contradicen el hardening"
+  ansible.builtin.file:
+    path: "/etc/ssh/sshd_config.d/{{ item }}"
+    state: absent
+  loop:
+    - 50-cloud-init.conf
+    - 01-passwordauth.conf
+  notify: Recargar sshd
