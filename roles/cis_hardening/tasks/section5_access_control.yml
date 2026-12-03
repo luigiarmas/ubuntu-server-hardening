@@ -20,3 +20,19 @@
     - 50-cloud-init.conf
     - 01-passwordauth.conf
   notify: Recargar sshd
+
+- name: "5.2.4 | Buscar reglas de sudo sin contraseña (NOPASSWD)"
+  ansible.builtin.command:
+    cmd: grep -rn NOPASSWD /etc/sudoers /etc/sudoers.d/
+  register: cis_hardening_sudo_nopasswd
+  changed_when: false
+  check_mode: false
+  failed_when: cis_hardening_sudo_nopasswd.rc > 1
+
+- name: "5.2.4 | Comprobar que escalar privilegios exige contraseña"
+  ansible.builtin.assert:
+    that: cis_hardening_sudo_nopasswd.rc == 1
+    fail_msg: >-
+      Hay reglas NOPASSWD en sudoers: {{ cis_hardening_sudo_nopasswd.stdout_lines }}.
+      Revísalas y elimínalas a mano con visudo; el rol no las borra por su cuenta.
+    success_msg: "Ninguna regla de sudo omite la contraseña."
