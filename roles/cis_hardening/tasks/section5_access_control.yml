@@ -36,3 +36,57 @@
       Hay reglas NOPASSWD en sudoers: {{ cis_hardening_sudo_nopasswd.stdout_lines }}.
       Revísalas y elimínalas a mano con visudo; el rol no las borra por su cuenta.
     success_msg: "Ninguna regla de sudo omite la contraseña."
+
+
+- name: "5.3.3.1.x | Configuración de pam_faillock"
+  ansible.builtin.template:
+    src: faillock.conf.j2
+    dest: /etc/security/faillock.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: "5.3.3.1.x | Perfiles de PAM para faillock"
+  ansible.builtin.copy:
+    src: "pam-configs/{{ item }}"
+    dest: "/usr/share/pam-configs/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - faillock
+    - faillock_notify
+  register: cis_hardening_faillock_profiles
+
+- name: "5.3.3.1.x | Comprobar si pam_faillock está activo en common-auth"
+  ansible.builtin.command:
+    cmd: grep -c pam_faillock /etc/pam.d/common-auth
+  register: cis_hardening_faillock_active
+  changed_when: false
+  check_mode: false
+  failed_when: cis_hardening_faillock_active.rc > 1
+
+- name: "5.3.3.1.x | Activar los perfiles de faillock con pam-auth-update"
+  ansible.builtin.command:
+    cmd: pam-auth-update --enable faillock faillock_notify
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  changed_when: true
+  when: cis_hardening_faillock_profiles is changed or cis_hardening_faillock_active.rc == 1
+
+- name: "5.3.3.1.x | Leer common-auth después de activar"
+  ansible.builtin.command:
+    cmd: grep -E 'pam_faillock.so (preauth|authfail)' /etc/pam.d/common-auth
+  register: cis_hardening_faillock_lines
+  changed_when: false
+  check_mode: false
+  failed_when: false
+
+- name: "5.3.3.1.x | Verificar que pam_faillock está en la cadena de autenticación"
+  ansible.builtin.assert:
+    that:
+      - "'preauth' in cis_hardening_faillock_lines.stdout"
+      - "'authfail' in cis_hardening_faillock_lines.stdout"
+    fail_msg: "pam_faillock no está completo en /etc/pam.d/common-auth: {{ cis_hardening_faillock_lines.stdout_lines }}"
+    success_msg: "pam_faillock activo: preauth y authfail en common-auth."
+  when: not ansible_check_mode

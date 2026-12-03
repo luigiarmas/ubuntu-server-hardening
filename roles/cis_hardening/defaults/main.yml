@@ -22,3 +22,8 @@ cis_hardening_ssh_kex_algorithms:
   - sntrup761x25519-sha512
   - sntrup761x25519-sha512@openssh.com
   - curve25519-sha256
+
+
+# CIS 5.3.3.1.x: bloqueo de cuentas tras intentos fallidos (pam_faillock)
+cis_hardening_faillock_deny: 5
+cis_hardening_faillock_unlock_time: 900
