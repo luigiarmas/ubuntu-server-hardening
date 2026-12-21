@@ -51,10 +51,10 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 11 | 5.1.10 | SSH: sin autenticación GSSAPI | L1 | APLICAR | P1 | — | No se usa Kerberos |
 | 12 | 5.1.14 | SSH: intercambio de claves post-cuántico | L1 | APLICAR | P1 | — | Servidor: mlkem768x25519 y sntrup761x25519 (con sus dos nombres) y curve25519 como respaldo. Verificado con `ssh -v`: el algoritmo lo elige el **cliente**. OpenSSH para Windows 9.5 no trae algoritmos post-cuánticos (negocia curve25519). En Rocky, la crypto-policy DEFAULT los quita: se fijan en `~/.ssh/config` del nodo de control |
 | 13 | 3.1.2 | Sin interfaces inalámbricas | L1 | APLICAR | P1 | — | El servidor funciona por cable; se elimina también la contraseña Wi-Fi guardada |
-| 14 | 1.2.2.1 | Actualizaciones de seguridad aplicadas | L1 | APLICAR | P1 | 1.2.1.11 | Con `unattended-upgrades` |
+| 14 | 1.2.2.1 | Actualizaciones de seguridad aplicadas | L1 | APLICAR | P1 | 1.2.1.11 | `apt full-upgrade` bajo demanda (`cis_hardening_apt_upgrade`, `false` por defecto) y aviso si hace falta reiniciar; el reinicio se programa a mano. `unattended-upgrades` aún no lo gestiona el rol |
 | 15 | 1.2.1.11 | Repositorios por https | L1 | APLICAR | P1 | — | El espejo local no ofrece https: se usa el espejo principal (se cambia velocidad por seguridad del transporte) |
-| 16 | 1.4.1 | Contraseña del gestor de arranque | L1 | APLICAR | P1 | — | Con arranque sin intervención (`--unrestricted`): solo se protege la edición del menú |
-| 17 | 1.4.2 | Permisos de la configuración del gestor de arranque | L1 | APLICAR | P1 | 1.4.1 | — |
+| 16 | 1.4.1 | Contraseña del gestor de arranque | L1 | APLICAR | P1 | — | La entrada principal arranca sin intervención (`--unrestricted`); editar el menú, el submenú avanzado (recovery) y UEFI exige al superusuario de GRUB. El hash PBKDF2 vive en un vault, fuera del repo |
+| 17 | 1.4.2 | Permisos de la configuración del gestor de arranque | L1 | APLICAR | P1 | 1.4.1 | `update-grub` conserva los permisos de `grub.cfg` (escribe con `cat >`); la tarea corrige cualquier deriva |
 | 18 | 5.2.3 | Archivo de log propio de sudo | L1 | EXCEPCIÓN | P1 | 6.2.3.1, 6.2.3.2 | Ver excepción E1 |
 | 19 | 5.2.4 | Contraseña obligatoria para escalar privilegios | **L2** | L2 ADOPTADO | P1 | — | Robar la llave SSH no debe dar root por sí solo; sostiene el bloqueo por intentos fallidos |
 | 20 | 5.3.3.1.1 | Bloqueo tras intentos fallidos de contraseña | L1 | APLICAR | P1 | 5.2.4 | Afecta a sudo, no al acceso SSH con llave |

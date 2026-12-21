@@ -27,3 +27,12 @@ cis_hardening_ssh_kex_algorithms:
 # CIS 5.3.3.1.x: bloqueo de cuentas tras intentos fallidos (pam_faillock)
 cis_hardening_faillock_deny: 5
 cis_hardening_faillock_unlock_time: 900
+
+
+# CIS 1.4.1: si se modifica un conffile (como /etc/grub.d/10_linux), conservar la versión local
+cis_hardening_apt_keep_local_conffiles: true
+
+
+# CIS 1.4.1: superusuario de GRUB (no es un usuario de Linux). El hash se define fuera del rol, en un vault:
+# cis_hardening_grub_password_hash: "grub.pbkdf2.sha512.10000.…"
+cis_hardening_grub_superuser: grubadmin
