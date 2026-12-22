@@ -2,6 +2,36 @@
 # Sección 1 del CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
 # Configuración inicial: sistemas de archivos, paquetes, AppArmor, arranque
 
+- name: "1.1.2.1.4 | Directorio temporal de APT fuera de /tmp (solo root)"
+  ansible.builtin.file:
+    path: "{{ cis_hardening_apt_tempdir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.1.2.1.4 | APT extrae los scripts de debconf en su directorio propio"
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/50-cis-tempdir
+    content: |
+      // Gestionado por Ansible (cis_hardening)
+      // /tmp se monta con noexec: los scripts de debconf se extraen aquí
+      APT::ExtractTemplates::TempDir "{{ cis_hardening_apt_tempdir }}";
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.1.2.1.2-4 | /tmp con nodev, nosuid y noexec en fstab"
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^([^#\s]\S*\s+/tmp\s+\S+\s+)\S+(\s+\d+\s+\d+\s*)$'
+    line: '\1{{ cis_hardening_tmp_mount_options }}\2'
+    backrefs: true
+  notify: Remontar /tmp
+  when: ansible_facts['os_family'] == "Debian"
+
 - name: "1.2.1.11 | Repositorios de APT por https"
   ansible.builtin.template:
     src: ubuntu.sources.j2

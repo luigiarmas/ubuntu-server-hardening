@@ -36,3 +36,7 @@ cis_hardening_apt_keep_local_conffiles: true
 # CIS 1.4.1: superusuario de GRUB (no es un usuario de Linux). El hash se define fuera del rol, en un vault:
 # cis_hardening_grub_password_hash: "grub.pbkdf2.sha512.10000.…"
 cis_hardening_grub_superuser: grubadmin
+
+# CIS 1.1.2.1.x: opciones de montaje de /tmp y directorio temporal de APT fuera de /tmp (noexec)
+cis_hardening_tmp_mount_options: "defaults,nodev,nosuid,noexec"
+cis_hardening_apt_tempdir: /var/cache/apt/tmp

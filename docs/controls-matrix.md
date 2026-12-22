@@ -75,7 +75,7 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 35 | 6.3.1 | Herramienta de integridad de archivos (AIDE) | L1 | APLICAR | P2 | — | Base de datos copiada fuera del servidor |
 | 36 | 6.3.2 | Chequeo de integridad periódico | L1 | APLICAR | P2 | 6.3.1 | Los cambios se contrastan con las actualizaciones antes de aceptarlos |
 | 37 | 1.1.2.1.1 | `/tmp` en una partición propia | L1 | APLICAR | P3 | — | Volumen LVM propio |
-| 38 | 1.1.2.1.4 | `/tmp` sin ejecución (`noexec`) | L1 | APLICAR | P3 | 1.1.2.1.1 | Frena binarios descargados, no intérpretes; APT usa su propio directorio temporal |
+| 38 | 1.1.2.1.4 | `/tmp` sin ejecución (`noexec`) | L1 | APLICAR | P3 | 1.1.2.1.1 | Frena binarios descargados, no intérpretes (probado). APT extrae los scripts de debconf en `/var/cache/apt/tmp` (root 0700), probado con `tzdata`. Se aplican también `nodev` y `nosuid` (1.1.2.1.2–3, sin impacto) |
 | 39 | 1.1.2.4.1 | `/var` en una partición propia | **L2** | L2 ADOPTADO | P3 | — | Docker guarda sus datos en `/var`: si se llena, no debe llenar el sistema |
 | 40 | 1.1.2.7.1 | `/var/log/audit` en una partición propia | **L2** | L2 ADOPTADO | P3 | 6.2.1.1 | Garantiza que la auditoría siga escribiendo aunque otro servicio llene el disco |
 

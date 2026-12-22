@@ -14,3 +14,10 @@
   ansible.builtin.command:
     cmd: update-grub
   changed_when: true
+
+# command y no ansible.posix.mount: "remount" sin opciones toma las de /etc/fstab,
+# que gestiona la tarea 1.1.2.1.2-4. Así fstab es la única fuente de las opciones.
+- name: Remontar /tmp  # noqa: command-instead-of-module
+  ansible.builtin.command:
+    cmd: mount -o remount /tmp
+  changed_when: true
