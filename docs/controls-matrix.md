@@ -74,10 +74,10 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 34 | 6.2.3.2 | Registrar acciones ejecutadas como otro usuario | **L2** | L2 ADOPTADO | P2 | 6.2.1.2 | — |
 | 35 | 6.3.1 | Herramienta de integridad de archivos (AIDE) | L1 | APLICAR | P2 | — | Base de datos copiada fuera del servidor |
 | 36 | 6.3.2 | Chequeo de integridad periódico | L1 | APLICAR | P2 | 6.3.1 | Los cambios se contrastan con las actualizaciones antes de aceptarlos |
-| 37 | 1.1.2.1.1 | `/tmp` en una partición propia | L1 | APLICAR | P3 | — | Volumen LVM propio |
+| 37 | 1.1.2.1.1 | `/tmp` en una partición propia | L1 | APLICAR | P3 | — | Volumen LVM propio. El rol lo audita (`cis_hardening_separate_partitions`, por defecto solo `/tmp`) |
 | 38 | 1.1.2.1.4 | `/tmp` sin ejecución (`noexec`) | L1 | APLICAR | P3 | 1.1.2.1.1 | Frena binarios descargados, no intérpretes (probado). APT extrae los scripts de debconf en `/var/cache/apt/tmp` (root 0700), probado con `tzdata`. Se aplican también `nodev` y `nosuid` (1.1.2.1.2–3, sin impacto) |
-| 39 | 1.1.2.4.1 | `/var` en una partición propia | **L2** | L2 ADOPTADO | P3 | — | Docker guarda sus datos en `/var`: si se llena, no debe llenar el sistema |
-| 40 | 1.1.2.7.1 | `/var/log/audit` en una partición propia | **L2** | L2 ADOPTADO | P3 | 6.2.1.1 | Garantiza que la auditoría siga escribiendo aunque otro servicio llene el disco |
+| 39 | 1.1.2.4.1 | `/var` en una partición propia | **L2** | L2 ADOPTADO | P3 | — | Docker guarda sus datos en `/var`: si se llena, no debe llenar el sistema. Auditado por el rol cuando el servidor lo adopta en `group_vars` |
+| 40 | 1.1.2.7.1 | `/var/log/audit` en una partición propia | **L2** | L2 ADOPTADO | P3 | 6.2.1.1 | Garantiza que la auditoría siga escribiendo aunque otro servicio llene el disco. Auditado por el rol cuando el servidor lo adopta en `group_vars` |
 
 **Resumen:** 33 controles Level 1 y 7 Level 2 adoptados. 2 excepciones totales (E1, E2) y 2 parciales (E3, E4).
 
@@ -101,7 +101,7 @@ En Ansible, cada excepción es una **variable por grupo de servidores**, no una 
 | 1.3.1.3 | Todos los perfiles de AppArmor en modo forzado | L2 | FUERA DE PERFIL | Ningún servicio en uso tiene su perfil en modo de aprendizaje; Docker ya fuerza el suyo |
 | 6.2.2.3 | Detener el sistema si se llenan los logs de auditoría | L2 | FUERA DE PERFIL | Se prioriza la disponibilidad: avisos de poco espacio, archivado y partición propia |
 | 1.1.1.1–9 | Otros módulos de sistemas de archivos sin uso | L1 | APLICAR (fuera de los 40) | Misma técnica que 1.1.1.10; se implementan en lote |
-| 1.1.2.6.1 | `/var/log` en partición propia | L2 | L2 ADOPTADO (fuera de los 40) | Separa los logs de los datos de Docker |
+| 1.1.2.6.1 | `/var/log` en partición propia | L2 | L2 ADOPTADO (fuera de los 40) | Separa los logs de los datos de Docker. Auditado por el rol cuando el servidor lo adopta |
 | 3.1.1 | Estado de IPv6 (Manual) | L1 | APLICAR (fuera de los 40) | Decidido junto con 3.3.2.7 |
 | 3.3.2.1–2 | Reenvío IPv6 | L1 | APLICAR (fuera de los 40) | Docker no usa IPv6 en esta configuración |
 | 2.1.13 | Servicio de rsync | L1 | APLICAR (fuera de los 40) | Se conserva el programa para respaldos por SSH; el servicio se enmascara |
