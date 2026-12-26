@@ -2,6 +2,15 @@
 # Sección 1 del CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
 # Configuración inicial: sistemas de archivos, paquetes, AppArmor, arranque
 
+- name: "1.1.2.x | Los puntos de montaje exigidos tienen partición propia (auditoría)"
+  ansible.builtin.assert:
+    that:
+      - item in (ansible_facts['mounts'] | map(attribute='mount') | list)
+    fail_msg: "{{ item }} no tiene partición propia: revisar el particionado (CIS 1.1.2.x)."
+    success_msg: "{{ item }} en partición propia."
+    quiet: true
+  loop: "{{ cis_hardening_separate_partitions }}"
+
 - name: "1.1.2.1.4 | Directorio temporal de APT fuera de /tmp (solo root)"
   ansible.builtin.file:
     path: "{{ cis_hardening_apt_tempdir }}"

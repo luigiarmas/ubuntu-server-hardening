@@ -40,3 +40,8 @@ cis_hardening_grub_superuser: grubadmin
 # CIS 1.1.2.1.x: opciones de montaje de /tmp y directorio temporal de APT fuera de /tmp (noexec)
 cis_hardening_tmp_mount_options: "defaults,nodev,nosuid,noexec"
 cis_hardening_apt_tempdir: /var/cache/apt/tmp
+
+# CIS 1.1.2.x: puntos de montaje que deben tener partición propia (auditoría, no cambia nada).
+# Por defecto solo L1 (/tmp). Los L2 adoptados (/var, /var/log, /var/log/audit) se agregan por servidor en group_vars.
+cis_hardening_separate_partitions:
+  - /tmp
