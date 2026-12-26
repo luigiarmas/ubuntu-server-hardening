@@ -1,0 +1,23 @@
+---
+# Handlers del rol cis_hardening: solo se ejecutan si una tarea los notifica con "changed"
+
+- name: Actualizar caché de APT
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Recargar sshd
+  ansible.builtin.service:
+    name: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
+    state: reloaded
+
+- name: Regenerar grub.cfg
+  ansible.builtin.command:
+    cmd: update-grub
+  changed_when: true
+
+# command y no ansible.posix.mount: "remount" sin opciones toma las de /etc/fstab,
+# que gestiona la tarea 1.1.2.1.2-4. Así fstab es la única fuente de las opciones.
+- name: Remontar /tmp  # noqa: command-instead-of-module
+  ansible.builtin.command:
+    cmd: mount -o remount /tmp
+  changed_when: true

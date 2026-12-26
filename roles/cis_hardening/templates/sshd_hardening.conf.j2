@@ -1,0 +1,25 @@
+# {{ ansible_managed }}
+# Hardening de sshd según CIS Ubuntu Linux 26.04 LTS v1.0.0 (sección 5.1)
+# Este archivo se lee antes que los demás de sshd_config.d: en sshd gana el primer valor
+
+# 5.1.22: sin inicio de sesión de root
+PermitRootLogin no
+
+# 5.1.21: sin contraseñas vacías
+PermitEmptyPasswords no
+
+# Medida propia: solo autenticación con llave
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+
+# 5.1.18: máximo de intentos de autenticación por conexión
+MaxAuthTries {{ cis_hardening_ssh_max_auth_tries }}
+
+# 5.1.10: sin autenticación GSSAPI (no se usa Kerberos)
+GSSAPIAuthentication no
+
+# 5.1.9: sin reenvío (túneles, agente, X11)
+DisableForwarding {{ 'yes' if cis_hardening_ssh_disable_forwarding | bool else 'no' }}
+
+# 5.1.14: intercambio de claves post-cuántico, con respaldo clásico
+KexAlgorithms {{ cis_hardening_ssh_kex_algorithms | join(',') }}

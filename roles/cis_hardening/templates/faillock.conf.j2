@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+# Bloqueo de cuentas tras intentos fallidos (pam_faillock)
+
+# 5.3.3.1.1: número de fallos antes de bloquear la cuenta
+deny = {{ cis_hardening_faillock_deny }}
+
+# 5.3.3.1.2: segundos de bloqueo; nunca 0 (bloqueo permanente)
+unlock_time = {{ cis_hardening_faillock_unlock_time }}

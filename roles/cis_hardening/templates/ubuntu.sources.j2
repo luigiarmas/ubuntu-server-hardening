@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+# CIS 1.2.1.11: repositorios de APT por https (formato deb822)
+Types: deb
+URIs: {{ cis_hardening_apt_mirror }}
+Suites: {{ ansible_facts['distribution_release'] }} {{ ansible_facts['distribution_release'] }}-updates {{ ansible_facts['distribution_release'] }}-backports
+Components: {{ cis_hardening_apt_components | join(' ') }}
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: {{ cis_hardening_apt_security_mirror }}
+Suites: {{ ansible_facts['distribution_release'] }}-security
+Components: {{ cis_hardening_apt_components | join(' ') }}
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

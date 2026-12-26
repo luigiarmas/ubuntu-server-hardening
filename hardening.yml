@@ -1,0 +1,7 @@
+---
+# Playbook: aplica el hardening CIS a los servidores del inventario
+- name: Hardening CIS de servidores Linux
+  hosts: all
+  become: true
+  roles:
+    - cis_hardening

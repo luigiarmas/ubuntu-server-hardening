@@ -1,0 +1,8 @@
+# Caché local de Ansible y ansible-lint
+.ansible/
+*.retry
+
+# Datos reales del entorno: nunca en el repositorio público
+inventory.ini
+*vault*.yml
+.vault_pass*

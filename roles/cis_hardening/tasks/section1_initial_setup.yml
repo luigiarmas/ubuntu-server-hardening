@@ -1,0 +1,130 @@
+---
+# Sección 1 del CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0
+# Configuración inicial: sistemas de archivos, paquetes, AppArmor, arranque
+
+- name: "1.1.2.x | Los puntos de montaje exigidos tienen partición propia (auditoría)"
+  ansible.builtin.assert:
+    that:
+      - item in (ansible_facts['mounts'] | map(attribute='mount') | list)
+    fail_msg: "{{ item }} no tiene partición propia: revisar el particionado (CIS 1.1.2.x)."
+    success_msg: "{{ item }} en partición propia."
+    quiet: true
+  loop: "{{ cis_hardening_separate_partitions }}"
+
+- name: "1.1.2.1.4 | Directorio temporal de APT fuera de /tmp (solo root)"
+  ansible.builtin.file:
+    path: "{{ cis_hardening_apt_tempdir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.1.2.1.4 | APT extrae los scripts de debconf en su directorio propio"
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/50-cis-tempdir
+    content: |
+      // Gestionado por Ansible (cis_hardening)
+      // /tmp se monta con noexec: los scripts de debconf se extraen aquí
+      APT::ExtractTemplates::TempDir "{{ cis_hardening_apt_tempdir }}";
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.1.2.1.2-4 | /tmp con nodev, nosuid y noexec en fstab"
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^([^#\s]\S*\s+/tmp\s+\S+\s+)\S+(\s+\d+\s+\d+\s*)$'
+    line: '\1{{ cis_hardening_tmp_mount_options }}\2'
+    backrefs: true
+  notify: Remontar /tmp
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.2.1.11 | Repositorios de APT por https"
+  ansible.builtin.template:
+    src: ubuntu.sources.j2
+    dest: /etc/apt/sources.list.d/ubuntu.sources
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['distribution'] == "Ubuntu"
+  notify: Actualizar caché de APT
+
+
+- name: "1.2.2.1 | Instalar actualizaciones pendientes"
+  ansible.builtin.apt:
+    upgrade: dist
+    update_cache: true
+    cache_valid_time: 3600
+  when:
+    - ansible_facts['os_family'] == "Debian"
+    - cis_hardening_apt_upgrade | bool
+
+- name: "1.2.2.1 | Comprobar si hace falta reiniciar"
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: cis_hardening_reboot_required
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.2.2.1 | Avisar que hace falta reiniciar"
+  ansible.builtin.debug:
+    msg: "Hace falta reiniciar {{ inventory_hostname }}: programar el reinicio en una ventana de mantenimiento."
+  when:
+    - ansible_facts['os_family'] == "Debian"
+    - cis_hardening_reboot_required.stat.exists
+
+- name: "1.4.1 | APT conserva los conffiles modificados por el rol (deja la versión nueva como .dpkg-dist)"
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/90-cis-dpkg-options
+    content: |
+      // Gestionado por Ansible (cis_hardening)
+      // Conffiles no modificados: versión del fabricante. Modificados: versión local + .dpkg-dist
+      Dpkg::Options {
+        "--force-confdef";
+        "--force-confold";
+      };
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - ansible_facts['os_family'] == "Debian"
+    - cis_hardening_apt_keep_local_conffiles | bool
+
+- name: "1.4.1 | Comprobar que hay un hash de contraseña de GRUB"
+  ansible.builtin.assert:
+    that:
+      - cis_hardening_grub_password_hash is defined
+      - cis_hardening_grub_password_hash is match('^grub\.pbkdf2\.sha512\.')
+    fail_msg: "Define cis_hardening_grub_password_hash (salida de grub-mkpasswd-pbkdf2) en un vault."
+    success_msg: "Hash de GRUB presente."
+  no_log: true
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.4.1 | Script de contraseña de GRUB"
+  ansible.builtin.template:
+    src: grub_01_cis_password.j2
+    dest: /etc/grub.d/01_cis_password
+    owner: root
+    group: root
+    mode: "0700"
+  no_log: true
+  notify: Regenerar grub.cfg
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.4.1 | Las entradas de Linux arrancan sin contraseña (--unrestricted)"
+  ansible.builtin.lineinfile:
+    path: /etc/grub.d/10_linux
+    regexp: '^CLASS="(--class gnu-linux --class gnu --class os)"$'
+    line: 'CLASS="\1 --unrestricted"'
+    backrefs: true
+  notify: Regenerar grub.cfg
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "1.4.2 | grub.cfg pertenece a root y solo root lo lee"
+  ansible.builtin.file:
+    path: /boot/grub/grub.cfg
+    owner: root
+    group: root
+    mode: "0600"
+  when: ansible_facts['os_family'] == "Debian"

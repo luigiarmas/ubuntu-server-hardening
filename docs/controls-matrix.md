@@ -49,12 +49,12 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 9 | 5.1.18 | SSH: máximo de intentos de autenticación por conexión | L1 | APLICAR | P1 | — | Estaba en 6; el control pide 4 o menos |
 | 10 | 5.1.9 | SSH: desactivar el reenvío (túneles, agente, X11) | L1 | APLICAR · EXCEPCIÓN en el nodo de control | P1 | — | Ver excepción E3 |
 | 11 | 5.1.10 | SSH: sin autenticación GSSAPI | L1 | APLICAR | P1 | — | No se usa Kerberos |
-| 12 | 5.1.14 | SSH: intercambio de claves post-cuántico | L1 | APLICAR | P1 | — | Lista ordenada con respaldo, para no dejar fuera a clientes OpenSSH 9.x |
+| 12 | 5.1.14 | SSH: intercambio de claves post-cuántico | L1 | APLICAR | P1 | — | Servidor: mlkem768x25519 y sntrup761x25519 (con sus dos nombres) y curve25519 como respaldo. Verificado con `ssh -v`: el algoritmo lo elige el **cliente**. OpenSSH para Windows 9.5 no trae algoritmos post-cuánticos (negocia curve25519). En Rocky, la crypto-policy DEFAULT los quita: se fijan en `~/.ssh/config` del nodo de control |
 | 13 | 3.1.2 | Sin interfaces inalámbricas | L1 | APLICAR | P1 | — | El servidor funciona por cable; se elimina también la contraseña Wi-Fi guardada |
-| 14 | 1.2.2.1 | Actualizaciones de seguridad aplicadas | L1 | APLICAR | P1 | 1.2.1.11 | Con `unattended-upgrades` |
+| 14 | 1.2.2.1 | Actualizaciones de seguridad aplicadas | L1 | APLICAR | P1 | 1.2.1.11 | `apt full-upgrade` bajo demanda (`cis_hardening_apt_upgrade`, `false` por defecto) y aviso si hace falta reiniciar; el reinicio se programa a mano. `unattended-upgrades` aún no lo gestiona el rol |
 | 15 | 1.2.1.11 | Repositorios por https | L1 | APLICAR | P1 | — | El espejo local no ofrece https: se usa el espejo principal (se cambia velocidad por seguridad del transporte) |
-| 16 | 1.4.1 | Contraseña del gestor de arranque | L1 | APLICAR | P1 | — | Con arranque sin intervención (`--unrestricted`): solo se protege la edición del menú |
-| 17 | 1.4.2 | Permisos de la configuración del gestor de arranque | L1 | APLICAR | P1 | 1.4.1 | — |
+| 16 | 1.4.1 | Contraseña del gestor de arranque | L1 | APLICAR | P1 | — | La entrada principal arranca sin intervención (`--unrestricted`); editar el menú, el submenú avanzado (recovery) y UEFI exige al superusuario de GRUB. El hash PBKDF2 vive en un vault, fuera del repo |
+| 17 | 1.4.2 | Permisos de la configuración del gestor de arranque | L1 | APLICAR | P1 | 1.4.1 | `update-grub` conserva los permisos de `grub.cfg` (escribe con `cat >`); la tarea corrige cualquier deriva |
 | 18 | 5.2.3 | Archivo de log propio de sudo | L1 | EXCEPCIÓN | P1 | 6.2.3.1, 6.2.3.2 | Ver excepción E1 |
 | 19 | 5.2.4 | Contraseña obligatoria para escalar privilegios | **L2** | L2 ADOPTADO | P1 | — | Robar la llave SSH no debe dar root por sí solo; sostiene el bloqueo por intentos fallidos |
 | 20 | 5.3.3.1.1 | Bloqueo tras intentos fallidos de contraseña | L1 | APLICAR | P1 | 5.2.4 | Afecta a sudo, no al acceso SSH con llave |
@@ -74,10 +74,10 @@ El documento registra **por qué** se aplica, se exceptúa o se descarta cada co
 | 34 | 6.2.3.2 | Registrar acciones ejecutadas como otro usuario | **L2** | L2 ADOPTADO | P2 | 6.2.1.2 | — |
 | 35 | 6.3.1 | Herramienta de integridad de archivos (AIDE) | L1 | APLICAR | P2 | — | Base de datos copiada fuera del servidor |
 | 36 | 6.3.2 | Chequeo de integridad periódico | L1 | APLICAR | P2 | 6.3.1 | Los cambios se contrastan con las actualizaciones antes de aceptarlos |
-| 37 | 1.1.2.1.1 | `/tmp` en una partición propia | L1 | APLICAR | P3 | — | Volumen LVM propio |
-| 38 | 1.1.2.1.4 | `/tmp` sin ejecución (`noexec`) | L1 | APLICAR | P3 | 1.1.2.1.1 | Frena binarios descargados, no intérpretes; APT usa su propio directorio temporal |
-| 39 | 1.1.2.4.1 | `/var` en una partición propia | **L2** | L2 ADOPTADO | P3 | — | Docker guarda sus datos en `/var`: si se llena, no debe llenar el sistema |
-| 40 | 1.1.2.7.1 | `/var/log/audit` en una partición propia | **L2** | L2 ADOPTADO | P3 | 6.2.1.1 | Garantiza que la auditoría siga escribiendo aunque otro servicio llene el disco |
+| 37 | 1.1.2.1.1 | `/tmp` en una partición propia | L1 | APLICAR | P3 | — | Volumen LVM propio. El rol lo audita (`cis_hardening_separate_partitions`, por defecto solo `/tmp`) |
+| 38 | 1.1.2.1.4 | `/tmp` sin ejecución (`noexec`) | L1 | APLICAR | P3 | 1.1.2.1.1 | Frena binarios descargados, no intérpretes (probado). APT extrae los scripts de debconf en `/var/cache/apt/tmp` (root 0700), probado con `tzdata`. Se aplican también `nodev` y `nosuid` (1.1.2.1.2–3, sin impacto) |
+| 39 | 1.1.2.4.1 | `/var` en una partición propia | **L2** | L2 ADOPTADO | P3 | — | Docker guarda sus datos en `/var`: si se llena, no debe llenar el sistema. Auditado por el rol cuando el servidor lo adopta en `group_vars` |
+| 40 | 1.1.2.7.1 | `/var/log/audit` en una partición propia | **L2** | L2 ADOPTADO | P3 | 6.2.1.1 | Garantiza que la auditoría siga escribiendo aunque otro servicio llene el disco. Auditado por el rol cuando el servidor lo adopta en `group_vars` |
 
 **Resumen:** 33 controles Level 1 y 7 Level 2 adoptados. 2 excepciones totales (E1, E2) y 2 parciales (E3, E4).
 
@@ -101,7 +101,7 @@ En Ansible, cada excepción es una **variable por grupo de servidores**, no una 
 | 1.3.1.3 | Todos los perfiles de AppArmor en modo forzado | L2 | FUERA DE PERFIL | Ningún servicio en uso tiene su perfil en modo de aprendizaje; Docker ya fuerza el suyo |
 | 6.2.2.3 | Detener el sistema si se llenan los logs de auditoría | L2 | FUERA DE PERFIL | Se prioriza la disponibilidad: avisos de poco espacio, archivado y partición propia |
 | 1.1.1.1–9 | Otros módulos de sistemas de archivos sin uso | L1 | APLICAR (fuera de los 40) | Misma técnica que 1.1.1.10; se implementan en lote |
-| 1.1.2.6.1 | `/var/log` en partición propia | L2 | L2 ADOPTADO (fuera de los 40) | Separa los logs de los datos de Docker |
+| 1.1.2.6.1 | `/var/log` en partición propia | L2 | L2 ADOPTADO (fuera de los 40) | Separa los logs de los datos de Docker. Auditado por el rol cuando el servidor lo adopta |
 | 3.1.1 | Estado de IPv6 (Manual) | L1 | APLICAR (fuera de los 40) | Decidido junto con 3.3.2.7 |
 | 3.3.2.1–2 | Reenvío IPv6 | L1 | APLICAR (fuera de los 40) | Docker no usa IPv6 en esta configuración |
 | 2.1.13 | Servicio de rsync | L1 | APLICAR (fuera de los 40) | Se conserva el programa para respaldos por SSH; el servicio se enmascara |
